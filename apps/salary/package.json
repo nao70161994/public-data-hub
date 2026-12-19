@@ -1,0 +1,21 @@
+{
+  "name": "@hub/salary",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "smoke": "node tests/smoke.mjs",
+    "portable": "node portable.mjs",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "6.4.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "playwright": "1.62.1",
+    "typescript": "5.9.3"
+  }
+}

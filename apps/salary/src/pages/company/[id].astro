@@ -1,0 +1,33 @@
+---
+import Layout from '../../components/Layout.astro';
+import Report from '../../components/Report.astro';
+import Icon from '../../components/Icon.astro';
+import { companies } from '../../lib/records';
+import { periodName, man } from '../../lib/stats';
+
+export function getStaticPaths() {
+  return companies.map((company) => ({ params: { id: company.id }, props: { company } }));
+}
+const { company } = Astro.props;
+---
+
+<Layout
+  title={company.name + 'の平均年収・平均年齢・勤続年数｜年収スコープ'}
+  description={
+    periodName(company.period) +
+    'の' +
+    company.name +
+    'の平均年収は' +
+    man(company.salary) +
+    '万円。従業員数や開示条件を有価証券報告書で確認できます。'
+  }
+>
+  <div class="standalone">
+    <a class="source" href="/#ranking">
+      <Icon name="back" /> 企業一覧へ
+    </a>
+    <div class="card">
+      <Report company={company} standalone />
+    </div>
+  </div>
+</Layout>

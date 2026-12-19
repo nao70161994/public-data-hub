@@ -1,0 +1,100 @@
+---
+const towers = [
+  [18, 82, 55, 0],
+  [54, 126, 53, 1],
+  [108, 86, 75, 2],
+  [168, 181, 70, 1],
+  [244, 125, 59, 0],
+  [304, 229, 82, 2],
+  [390, 133, 56, 0],
+  [459, 192, 70, 1],
+  [547, 151, 62, 2],
+  [621, 109, 64, 1],
+  [90, 58, 44, 2],
+  [143, 92, 52, 0],
+  [196, 57, 49, 1],
+  [240, 84, 74, 2],
+  [323, 100, 46, 0],
+  [371, 159, 78, 1],
+  [440, 89, 71, 0],
+  [513, 122, 65, 2],
+  [568, 86, 66, 1],
+  [288, 53, 78, 2],
+  [416, 46, 59, 2],
+  [481, 65, 56, 1],
+];
+---
+
+<svg class="skyline" aria-hidden="true" width="660" height="274" viewBox="0 0 660 274" fill="none">
+  <defs>
+    <linearGradient id="front" x2="0" y2="1">
+      <stop stop-color="#97dafa" />
+      <stop offset="1" stop-color="#3167d6" />
+    </linearGradient>
+    <linearGradient id="side" x2="0" y2="1">
+      <stop stop-color="#2452ba" />
+      <stop offset="1" stop-color="#183db8" />
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0" />
+      <stop offset=".38" stop-color="white" />
+      <stop offset=".83" stop-color="white" />
+      <stop offset="1" stop-color="white" stop-opacity=".2" />
+    </linearGradient>
+    <mask id="sky">
+      <rect width="660" height="274" fill="url(#fade)" />
+    </mask>
+    <pattern id="win0" width="8" height="11" patternUnits="userSpaceOnUse">
+      <path d="M2 1v8h4V1z" fill="#275ad8" />
+    </pattern>
+    <pattern id="win1" width="7" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 1H6v5H0" fill="#2359ca" />
+    </pattern>
+    <pattern id="win2" width="7" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 0v14" stroke="#2257c2" stroke-width="4" />
+      <path d="M0 0h7" stroke="#134daa" stroke-width="3" />
+    </pattern>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="1" fill="#bee1ff" opacity=".36" />
+    </pattern>
+  </defs>
+  <g mask="url(#sky)">
+    <rect width="660" height="274" fill="url(#dots)" />
+    <circle cx="352" cy="221" r="203" stroke="#9dcafa" opacity=".23" />
+    <circle cx="352" cy="221" r="164" fill="#62a9ff" opacity=".17" />
+    <path
+      d="M40 274V172h37v44h20V134h32v83h34v-78h65v46h28V80h33v160h64V98h49v65h28V133h25V91h55v139h17V99h33v141h56v34"
+      fill="#75b7fc"
+      opacity=".27"
+    />
+    {towers.map(([x, h, w, v], i) => {
+      const width = Math.round(w * 0.66),
+        y = 275 - h;
+      return (
+        <g transform={`translate(${x} ${y})`} opacity={i < 3 ? 0.6 : 1}>
+          <path d={`M0 0l${w - width} -10h${width}l-${w - width} 10Z`} fill="#b1e1ff" />
+          <path
+            d={`M${width} 0l${w - width} -10v${h + 10}H${width}Z`}
+            fill="url(#side)"
+            stroke="#80b5ef"
+            stroke-width=".8"
+          />
+          <rect width={width} height={h} fill="url(#front)" />
+          <rect x="2" y="3" width={width - 4} height={h} fill={`url(#win${v})`} />
+          <path d={`M0 ${h}V0h${width}v${h}`} stroke="#c1ecff" stroke-width="1" />
+          {h > 165 && <path d="M12 -5v-25m5 25v-15" stroke="#b2dfff" />}
+          {h > 70 && <path d={`M7 ${v * 14 + 16}h6M${width - 14} 45h7`} stroke="#bcfff6" stroke-width="4" />}
+        </g>
+      );
+    })}
+    {[
+      [114, 108],
+      [243, 51],
+      [418, 81],
+      [551, 46],
+      [50, 163],
+    ].map(([x, y]) => (
+      <path transform={`translate(${x} ${y})`} d="M-5 0h10M0-5V5" stroke="#aeeeff" stroke-width="2" />
+    ))}
+  </g>
+</svg>

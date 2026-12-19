@@ -1,0 +1,242 @@
+---
+import Layout from '../components/Layout.astro';
+import Report from '../components/Report.astro';
+import Skyline from '../components/Skyline.astro';
+import Icon from '../components/Icon.astro';
+import { companies, periods, sectors, groupFor } from '../lib/records';
+import { periodName, man, pct, bins, sorts, median } from '../lib/stats';
+const high = companies[0].salary;
+const overall = median(companies)!;
+---
+
+<Layout
+  title="年収スコープ｜有価証券報告書で企業の年収を比較"
+  description="企業別の平均年収・前年比・平均年齢・勤続年数を比較。開示資料の該当ページと、持株会社の主要子会社の数値も確認できます。"
+  home
+>
+  <section class="hero">
+    <div class="wrap landscape">
+      <Skyline />
+      <div class="intro">
+        <h1>企業の年収を調べる</h1>
+        <p>有価証券報告書から{companies.length}社の給与を比較</p>
+        <form role="search" id="query">
+          <Icon name="search" size={23} />
+          <input
+            id="q"
+            aria-label="企業名・証券コード"
+            placeholder="企業名・証券コードで検索"
+            type="search"
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+          <button type="submit">検索</button>
+        </form>
+      </div>
+    </div>
+  </section>
+  <div class="wrap body">
+    <section id="ranking" aria-labelledby="rank-title">
+      <div class="heading">
+        <h2 id="rank-title">企業ランキング</h2>
+        <span class="count" aria-live="polite">
+          <b id="count">{companies.length}</b> 社
+        </span>
+        <button class="link" id="clear" hidden>
+          条件をリセット
+        </button>
+      </div>
+      <div class="filters">
+        <label>
+          <select id="sector" aria-label="業種">
+            <option value="">すべての業種</option>
+            {sectors.map((s) => (
+              <option>{s}</option>
+            ))}
+          </select>
+          <Icon name="down" size={16} />
+        </label>
+        <label>
+          <select id="period" aria-label="決算期">
+            <option value="">全決算期</option>
+            {periods.map((p) => (
+              <option value={p}>{periodName(p)}</option>
+            ))}
+          </select>
+          <Icon name="down" size={16} />
+        </label>
+        <label>
+          <select id="band" aria-label="年収帯">
+            <option value="-1">年収帯</option>
+            {bins.map((b, i) => (
+              <option value={i}>{b.label}</option>
+            ))}
+          </select>
+          <Icon name="down" size={16} />
+        </label>
+        <label class="sort">
+          <select id="sort" aria-label="並べ替え">
+            {Object.entries(sorts).map(([v, title]) => (
+              <option value={v}>{title}</option>
+            ))}
+          </select>
+          <Icon name="down" size={16} />
+        </label>
+      </div>
+      <div class="card result">
+        <div class="grid columns" aria-hidden="true">
+          <span>順位</span>
+          <span>企業名</span>
+          <span>平均年収</span>
+          <span>前年比</span>
+          <span>平均年齢</span>
+          <span id="lastMetric">平均勤続</span>
+          <span>比較</span>
+        </div>
+        <ol id="rows">
+          {companies.map((c, i) => (
+            <li class:list={['grid', 'row', { leading: i < 3 }]} data-id={c.id}>
+              <span class="rank">{i + 1}</span>
+              <div class="identity">
+                <a href={`/company/${c.id}/`} class="company">
+                  {c.name}
+                </a>
+                <small>
+                  {c.code}
+                  <span>{c.sector}</span>
+                </small>
+                {groupFor(c.id).length > 0 && <small class="subs">子会社の開示あり</small>}
+              </div>
+              <div class="pay">
+                <b>{man(c.salary)}</b> 万円
+                <div class="meter">
+                  <i style={`width:${(c.salary / high) * 100}%`}></i>
+                </div>
+              </div>
+              <span class:list={['delta', { up: (c.change ?? 0) > 0, down: (c.change ?? 0) < 0 }]}>
+                <span class="mobile">前年比 </span>
+                {pct(c.change)}
+              </span>
+              <span class="age">
+                <span class="mobile">平均年齢 </span>
+                {c.age.toFixed(1)}歳
+              </span>
+              <span class="tenure">
+                <span class="mobile">平均勤続 </span>
+                <span class="value">{c.tenure.toFixed(1)}年</span>
+              </span>
+              <button
+                class="add"
+                aria-label={c.name + 'を比較'}
+                aria-pressed="false"
+                title="比較リストに追加"
+              >
+                <Icon name="plus" size={18} />
+                <Icon name="check" size={18} />
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div id="none" hidden>
+          <Icon name="search" size={30} />
+          <h3>条件に合う企業がありません</h3>
+          <p>キーワードや絞り込み条件を変更してください。</p>
+          <button class="btn" id="retry">
+            すべての企業を表示
+          </button>
+        </div>
+      </div>
+      <p class="fine">
+        掲載企業は一部です。平均年収は提出会社単体の数値で、決算期・給与の集計条件は会社により異なります。企業名から詳細と出典を確認できます。
+      </p>
+      <a href="#top" class="source">
+        ページ上部へ戻る ↑
+      </a>
+    </section>
+    <aside>
+      <section class="card distribution">
+        <h2>
+          <Icon name="bars" size={20} />
+          平均年収の分布
+        </h2>
+        <div class="summary">
+          <span>中央値</span>
+          <div>
+            <strong id="median">{man(overall)}</strong> 万円
+          </div>
+        </div>
+        <div id="binlist">
+          {bins.map(({ label }, i) => (
+            <button class="bin" data-band={i} aria-pressed="false">
+              <span>{label}</span>
+              <span class="meter">
+                <i></i>
+              </span>
+              <b></b>
+            </button>
+          ))}
+        </div>
+        <p class="fine" id="scope">
+          掲載企業 {companies.length} 社を集計
+        </p>
+      </section>
+      <section class="card tip">
+        <h2>
+          <Icon name="compare" size={20} />
+          企業を比較する
+        </h2>
+        <p>企業の右にある「＋」で最大3社を選び、年収や勤続年数を並べて確認できます。</p>
+        <button id="openCompare" class="btn">
+          比較リストを見る
+          <Icon name="arrow" size={15} />
+        </button>
+      </section>
+    </aside>
+  </div>
+  <div class="tray" hidden>
+    <span id="selection" aria-live="polite"></span>
+    <button class="btn primary" id="show">
+      比較する <Icon name="arrow" size={16} />
+    </button>
+  </div>
+  <dialog id="detail" aria-label="企業情報">
+    <form method="dialog">
+      <button class="close" aria-label="閉じる">
+        <Icon name="close" size={22} />
+      </button>
+    </form>
+    <div id="detailContent"></div>
+    <button class="btn primary" id="addCurrent"></button>
+  </dialog>
+  <dialog id="comparison" aria-labelledby="compareTitle">
+    <form method="dialog">
+      <button class="close" aria-label="閉じる">
+        <Icon name="close" size={22} />
+      </button>
+    </form>
+    <h2 id="compareTitle">比較リスト</h2>
+    <div id="compareContent"></div>
+    <form method="dialog" class="actions">
+      <button class="btn primary">一覧に戻る</button>
+      <button type="button" class="link" id="resetList">
+        すべて外す
+      </button>
+    </form>
+  </dialog>
+  {companies.map((c) => (
+    <template id={'report-' + c.id}>
+      <Report company={c} />
+      <a class="permalink" href={`/company/${c.id}/`}>
+        この企業の個別ページを開く <Icon name="arrow" size={14} />
+      </a>
+    </template>
+  ))}
+  <script
+    id="companies"
+    type="application/json"
+    set:html={JSON.stringify(
+      companies.map((c) => ({ ...c, children: groupFor(c.id).map((s) => s.name) })),
+    ).replace(/</g, '\\u003c')}
+  />
+  <script src="../lib/app.ts"></script>
+</Layout>

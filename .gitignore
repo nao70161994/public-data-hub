@@ -1,0 +1,15 @@
+node_modules/
+.astro/
+dist/
+.pnpm-store/
+*.log
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+*.zip
+*.pdf
+local-data/

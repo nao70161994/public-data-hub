@@ -1,0 +1,75 @@
+---
+import { type Company, man, yen, periodName, pdf, pct } from '../lib/stats';
+import { groupFor } from '../lib/records';
+import Icon from './Icon.astro';
+interface Props {
+  company: Company;
+  standalone?: boolean;
+}
+const { company: c, standalone } = Astro.props;
+const Heading = standalone ? 'h1' : 'h2';
+const group = groupFor(c.id);
+---
+
+<article class="report">
+  <div class="overline">
+    {c.code} {c.sector} {periodName(c.period)}
+  </div>
+  <Heading>{c.name}</Heading>
+  <section class="amount">
+    <span>平均年収（提出会社単体）</span>
+    <div>
+      <strong>{man(c.salary)}</strong> 万円 <small>{yen(c.salary)} 円</small>
+    </div>
+  </section>
+  <dl class="facts">
+    <div>
+      <dt>前年比</dt>
+      <dd class:list={{ up: (c.change ?? 0) > 0, down: (c.change ?? 0) < 0 }}>{pct(c.change)}</dd>
+    </div>
+    <div>
+      <dt>平均年齢</dt>
+      <dd>{c.age.toFixed(1)}歳</dd>
+    </div>
+    <div>
+      <dt>平均勤続年数</dt>
+      <dd>{c.tenure.toFixed(1)}年</dd>
+    </div>
+    <div>
+      <dt>従業員数</dt>
+      <dd>{yen(c.employees)}人</dd>
+    </div>
+  </dl>
+  {c.note && <p class="note">{c.note}</p>}
+  <a class="source" href={pdf(c)} target="_blank" rel="noopener noreferrer">
+    <Icon name="book" size={16} />
+    有価証券報告書（PDF {c.page}ページ）
+    <Icon name="link" size={15} />
+  </a>
+  {group.length > 0 && (
+    <section class="group">
+      <h3>主要子会社の平均年収</h3>
+      {c.id === 'persol' && <p>在籍3年以上の社員が集計対象です。</p>}
+      {c.id === 'pasona-group' && <p>入社1年以上の従業員が集計対象です。</p>}
+      {group.map((sub) => (
+        <div>
+          <div>
+            <b>{sub.name}</b>
+            <small>
+              {sub.age.toFixed(1)}歳平均　{yen(sub.employees)}人
+            </small>
+          </div>
+          <div>
+            <b>{man(sub.salary)} 万円</b>
+            <small>前年比 {pct(sub.change)}</small>
+          </div>
+        </div>
+      ))}
+      <a class="source" href={pdf(c, group[0].page)} target="_blank" rel="noopener noreferrer">
+        子会社の開示（PDF {group[0].page}ページ）
+        <Icon name="link" size={15} />
+      </a>
+    </section>
+  )}
+  <p class="fine">各社の平均年間給与を掲載しています。前年比には人員構成の変化なども影響します。</p>
+</article>

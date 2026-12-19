@@ -1,0 +1,83 @@
+[
+  {
+    "parent": "fukui-hd",
+    "name": "福井コンピュータアーキテクト",
+    "salary": 8403563,
+    "age": 46.3,
+    "employees": 192,
+    "change": 4.7,
+    "page": 46
+  },
+  {
+    "parent": "fukui-hd",
+    "name": "福井コンピュータ",
+    "salary": 8283902,
+    "age": 45.2,
+    "employees": 164,
+    "change": 4.6,
+    "page": 46
+  },
+  {
+    "parent": "persol",
+    "name": "パーソルビジネスプロセスデザイン",
+    "salary": 5675718,
+    "age": 37.6,
+    "employees": 8099,
+    "change": 5.3,
+    "page": 96
+  },
+  {
+    "parent": "persol",
+    "name": "パーソルクロステクノロジー",
+    "salary": 6069787,
+    "age": 36.2,
+    "employees": 7561,
+    "change": 0.8,
+    "page": 96
+  },
+  {
+    "parent": "bandai-namco",
+    "name": "バンダイナムコスタジオ",
+    "salary": 9698000,
+    "age": 41.5,
+    "employees": 982,
+    "change": 21.3,
+    "page": 103
+  },
+  {
+    "parent": "bandai-namco",
+    "name": "バンダイ",
+    "salary": 9874000,
+    "age": 38.3,
+    "employees": 902,
+    "change": 4.1,
+    "page": 103
+  },
+  {
+    "parent": "sega-sammy",
+    "name": "セガ",
+    "salary": 8830236,
+    "age": 40.8,
+    "employees": 2540,
+    "change": 3.4,
+    "page": 115
+  },
+  {
+    "parent": "sega-sammy",
+    "name": "サミー",
+    "salary": 8578088,
+    "age": 40.7,
+    "employees": 863,
+    "change": -18.7,
+    "page": 115
+  },
+  {
+    "parent": "pasona-group",
+    "name": "パソナ",
+    "salary": 6282000,
+    "age": 40.8,
+    "employees": 3634,
+    "change": 1.9,
+    "page": 68
+  }
+]

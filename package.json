@@ -1,0 +1,15 @@
+{
+  "name": "public-data-hub",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "dev": "pnpm --filter @hub/salary dev",
+    "build": "pnpm --filter @hub/salary build",
+    "check": "pnpm --filter @hub/salary check",
+    "preview": "pnpm --filter @hub/salary preview",
+    "smoke": "pnpm --filter @hub/salary smoke",
+    "portable": "pnpm build && pnpm --filter @hub/salary portable",
+    "test": "node --test apps/salary/tests/*.test.mjs && python3 -m unittest discover -s pipelines/edinet -p 'test*.py'"
+  }
+}
